@@ -122,6 +122,9 @@ struct InputReaderConfiguration {
         // Only device entering/exiting a slate state triggers this change. To check the state, read
         // the isSlateDeviceState field.
         DEVICE_STATE = 1u << 18,
+
+        // Volume keys rotation option changed.
+        VOLUME_KEYS_ROTATION = 1u << 19,
     };
 
     // Gets the amount of time to disable virtual keys after the screen is touched
@@ -258,6 +261,10 @@ struct InputReaderConfiguration {
     // True if the device is currently in slate device state.
     bool isSlateDeviceState;
 
+    // Swap volume keys according to display rotation
+    // 0 - disabled, 1 - phone or hybrid rotation mode, 2 - tablet rotation mode
+    int32_t volumeKeysRotationMode;
+
     InputReaderConfiguration()
           : virtualKeyQuietTime(0),
             defaultPointerDisplayId(ui::LogicalDisplayId::DEFAULT),
@@ -284,7 +291,8 @@ struct InputReaderConfiguration {
             stylusPointerIconEnabled(false),
             mouseReverseVerticalScrollingEnabled(false),
             mouseSwapPrimaryButtonEnabled(false),
-            isSlateDeviceState(false) {}
+            isSlateDeviceState(false),
+            volumeKeysRotationMode(0) {}
 
     std::optional<DisplayViewport> getDisplayViewportByType(ViewportType type) const;
     std::optional<DisplayViewport> getDisplayViewportByUniqueId(const std::string& uniqueDisplayId)

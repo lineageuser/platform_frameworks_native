@@ -101,6 +101,9 @@ private:
     // True if the device is currently in slate state. Gets updated on reconfigure.
     bool mIsSlateDeviceState{};
 
+    // True if the user's volume keys rotation option swaps them in the current orientation.
+    bool mIsVolumeKeySwapRequested{};
+
     KeyboardInputMapper(InputDeviceContext& deviceContext,
                         const InputReaderConfiguration& readerConfig, uint32_t source);
     void configureParameters();
@@ -118,6 +121,7 @@ private:
     std::optional<KeyboardLayoutInfo> getKeyboardLayoutInfo() const;
     bool updateKeyboardLayoutOverlay();
 
+    bool isVolumeKeySwapRequested(const InputReaderConfiguration& config) const;
     bool isVolumeKeySwapEnabled() const;
     int32_t swapVolumeKey(int32_t keyCode) const;
 

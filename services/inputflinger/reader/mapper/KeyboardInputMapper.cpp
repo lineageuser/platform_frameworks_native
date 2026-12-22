@@ -200,6 +200,11 @@ std::list<NotifyArgs> KeyboardInputMapper::reconfigure(nsecs_t when,
         mIsSlateDeviceState = config.isSlateDeviceState;
     }
 
+    if (!changes.any() || changes.test(InputReaderConfiguration::Change::DISPLAY_INFO) ||
+        changes.test(InputReaderConfiguration::Change::VOLUME_KEYS_ROTATION)) {
+        mIsVolumeKeySwapRequested = isVolumeKeySwapRequested(config);
+    }
+
     if (!changes.any() ||
         changes.test(InputReaderConfiguration::Change::KEYBOARD_LAYOUT_ASSOCIATION)) {
         std::optional<KeyboardLayoutInfo> newKeyboardLayoutInfo =
@@ -221,7 +226,35 @@ std::list<NotifyArgs> KeyboardInputMapper::reconfigure(nsecs_t when,
     return out;
 }
 
+bool KeyboardInputMapper::isVolumeKeySwapRequested(const InputReaderConfiguration& config) const {
+    if (config.volumeKeysRotationMode == 0 || getDeviceContext().isExternal()) {
+        return false;
+    }
+
+    // Don't use mViewport: setting it would also change the display id of the key events.
+    const std::optional<DisplayViewport> viewport =
+            config.getDisplayViewportByType(ViewportType::INTERNAL);
+    if (!viewport) {
+        return false;
+    }
+
+    switch (viewport->orientation) {
+        case ui::ROTATION_0:
+            return false;
+        case ui::ROTATION_90:
+            return config.volumeKeysRotationMode == 1;
+        case ui::ROTATION_180:
+            return true;
+        case ui::ROTATION_270:
+            return config.volumeKeysRotationMode == 2;
+    }
+}
+
 bool KeyboardInputMapper::isVolumeKeySwapEnabled() const {
+    if (mIsVolumeKeySwapRequested) {
+        return true;
+    }
+
     if (!com::android::input::flags::swap_volume_keys()) {
         return false;
     }
